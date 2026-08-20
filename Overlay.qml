@@ -348,7 +348,6 @@ Item {
 
         Item {
             id: keyCatcher
-            anchors.fill: parent
             focus: true
             z: 10
             Keys.priority: Keys.BeforeItem
@@ -408,12 +407,6 @@ Item {
                     return
                 }
             }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            z: 0
-            onClicked: keyCatcher.forceActiveFocus()
         }
     }
 }
