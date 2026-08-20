@@ -218,8 +218,10 @@ Item {
     }
 
     MouseArea {
+        id: drawArea
         anchors.fill: parent
         hoverEnabled: true
+        preventStealing: false
         acceptedButtons: Qt.LeftButton
         onPressed: function(mouse) {
             if (root.tool === "t") {
