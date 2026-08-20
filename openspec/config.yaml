@@ -1,0 +1,22 @@
+schema: spec-driven
+
+context: |
+  Scribble is an Omarchy Quattro shell plugin (QML/Quickshell): a fullscreen
+  annotation overlay. Summon it, draw arrows/boxes/text/highlighter/pixelate
+  over a frozen screenshot of the focused monitor, copy the composite to the
+  clipboard, discard. Keyboard-first, theme-aware, follows first-party plugin
+  patterns (omarchy.clipboard is the reference overlay).
+
+  Runtime contract: plugins live in the long-running omarchy-shell Quickshell
+  process. Entry points per kind: overlay -> Overlay.qml, service ->
+  Service.qml, bar-widget -> BarWidget.qml. Overlays expose
+  open(payloadJson)/close()/toggle() and are summoned via
+  `omarchy-shell shell summon hendry.scribble '{}'`.
+
+  Target: Omarchy Plugin Marketplace competition (deadline 2026-08-24).
+
+rules:
+  - No test framework for QML; verification = `omarchy plugin validate`, `qmllint` clean, and a live smoke test on the host machine (summon, draw, copy).
+  - Theme-aware colors via Color/Style singletons; never hardcode palette except the fixed annotation color set.
+  - Keyboard-first: every action reachable without mouse.
+  - No new dependencies beyond grim, wl-copy, hyprctl (all present on Omarchy).

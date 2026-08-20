@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "hendry.scribble",
+  "name": "Scribble",
+  "version": "1.0.0",
+  "author": "hendry",
+  "license": "MIT",
+  "description": "Native screen annotation: draw arrows, boxes, text and redaction over your screen, copy the result, done.",
+  "kinds": ["overlay", "service", "bar-widget"],
+  "entryPoints": { "overlay": "Overlay.qml", "service": "Service.qml", "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Scribble", "category": "Productivity", "allowMultiple": false, "defaultSection": "right" }
+}
