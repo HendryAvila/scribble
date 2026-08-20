@@ -222,6 +222,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         preventStealing: false
+        propagateComposedEvents: true
         acceptedButtons: Qt.LeftButton
         onPressed: function(mouse) {
             if (root.tool === "t") {
