@@ -16,6 +16,10 @@ Item {
     property bool _dragging: false
     property var _pixelateImages: ({})
 
+    Connections { target: bgImage ? bgImage : null; function onStatusChanged(){ _bgCached=false; cacheBgIfNeeded(); canvas.requestPaint() } }
+    onWidthChanged: { _bgCached=false; Qt.callLater(function(){cacheBgIfNeeded(); canvas.requestPaint()}) }
+    onHeightChanged: { _bgCached=false; Qt.callLater(function(){cacheBgIfNeeded(); canvas.requestPaint()}) }
+
     function hasShapes() {
         return AM.shapes().length > 0;
     }
@@ -179,7 +183,12 @@ Item {
         anchors.fill: parent
         onPaint: {
             var ctx = getContext("2d");
-            ctx.clearRect(0, 0, width, height);
+            if (root._dragging && (root.tool==="p" || root.tool==="h") && _bgCached) {
+                ctx.clearRect(0, 0, width, height);
+                try { ctx.drawImage(bgCacheCanvas, 0, 0, width, height) } catch(e) { if (root.bgImage && root.bgImage.status===Image.Ready) try{ctx.drawImage(root.bgImage,0,0,width,height)}catch(e2){} }
+            } else {
+                ctx.clearRect(0, 0, width, height);
+            }
             if (root.bgImage && root.bgImage.status === Image.Ready) {
                 try { ctx.drawImage(root.bgImage, 0, 0, width, height); } catch (e) {}
             }
@@ -208,6 +217,21 @@ Item {
                 }
             }
         }
+    }
+
+    // bg cache: when bgImage ready, copy it once to bgCacheCanvas at canvas size
+    Canvas {
+        id: bgCacheCanvas
+        visible: false
+        width: canvas.width
+        height: canvas.height
+    }
+    property bool _bgCached: false
+    function cacheBgIfNeeded() {
+        if (!bgImage || bgImage.status !== Image.Ready || canvas.width<2 || _bgCached) return
+        try { bgCacheCanvas.width = canvas.width; bgCacheCanvas.height = canvas.height
+              var c2 = bgCacheCanvas.getContext("2d"); c2.clearRect(0,0,bgCacheCanvas.width,bgCacheCanvas.height)
+              c2.drawImage(bgImage, 0, 0, canvas.width, canvas.height); _bgCached = true } catch(e) {}
     }
 
     Canvas {
