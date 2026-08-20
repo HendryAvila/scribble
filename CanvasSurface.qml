@@ -236,11 +236,22 @@ Item {
             else root._penPoints = [];
             canvas.requestPaint();
         }
+        property bool _paintQueued: false
+        function queuePaint() {
+            if (_paintQueued) return
+            _paintQueued = true
+            Qt.callLater(function(){ _paintQueued = false; canvas.requestPaint() })
+        }
         onPositionChanged: function(mouse) {
-            if (!root._dragging) return;
-            root._dragTo = [mouse.x, mouse.y];
-            if (root.tool === "p" || root.tool === "h") root._penPoints.push([mouse.x, mouse.y]);
-            canvas.requestPaint();
+            if (!root._dragging) return
+            var nx = mouse.x, ny = mouse.y
+            if (root.tool === "p" || root.tool === "h") {
+                // coalesce trivial moves
+                if (_penPoints.length>0 && Math.hypot(nx-_penPoints[_penPoints.length-1][0], ny-_penPoints[_penPoints.length-1][1])<1.5) { root._dragTo=[nx,ny]; return }
+                _penPoints.push([nx, ny])
+            }
+            root._dragTo = [nx, ny]
+            queuePaint()
         }
         onReleased: function(mouse) {
             if (!root._dragging) return;
