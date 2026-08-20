@@ -9,6 +9,7 @@ Item {
     property int strokeWidth: 4
     property var bgImage
     signal textRequested(point pos)
+    signal pickerRequested(point pos)
 
     property var _dragFrom: null
     property var _dragTo: null
@@ -22,6 +23,21 @@ Item {
 
     function hasShapes() {
         return AM.shapes().length > 0;
+    }
+
+    function sampleColorAt(x, y) {
+        if (!bgImage || bgImage.status !== Image.Ready) return null
+        // Use helperCanvas to sample 1px
+        try {
+            helperCanvas.width = 1; helperCanvas.height = 1
+            var hctx = helperCanvas.getContext("2d"); hctx.clearRect(0,0,1,1)
+            // drawImage(bgImage, sx,sy,1,1, 0,0,1,1) then getImageData
+            var sx = Math.max(0, Math.min(x, bgImage.width-1))
+            var sy = Math.max(0, Math.min(y, bgImage.height-1))
+            hctx.drawImage(bgImage, sx, sy, 1, 1, 0, 0, 1, 1)
+            var d = hctx.getImageData(0,0,1,1).data
+            return Qt.rgba(d[0]/255,d[1]/255,d[2]/255,d[3]/255)
+        } catch(e) { return null }
     }
 
     function clearAll() {
@@ -249,6 +265,8 @@ Item {
         propagateComposedEvents: true
         acceptedButtons: Qt.LeftButton
         onPressed: function(mouse) {
+            // picker mode: sample bg instead of drawing
+if (root._pickerArmed) { root.pickerRequested(Qt.point(mouse.x, mouse.y)); return }
             if (root.tool === "t") {
                 root.textRequested(Qt.point(mouse.x, mouse.y));
                 return;

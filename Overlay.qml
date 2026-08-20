@@ -37,6 +37,22 @@ Item {
         if (canvasSurface) canvasSurface.currentColor = root.currentColor
     }
 
+    function pickColorFromScreen() {
+        // Sample the frozen screenshot at canvas center (where the loupe would be) via hyprpicker fallback:
+        // simplest cross-tool reuse: sample bgImage pixel via Canvas helper already in CanvasSurface.
+        // Ponytail: sample from frozen bg at current mouse via CanvasSurface helper, no extra deps.
+        if (canvasSurface && canvasSurface.sampleColorAt) {
+            var c = canvasSurface.sampleColorAt(canvasSurface.width/2, canvasSurface.height/2)
+            if (c) { root.currentColor = c; canvasSurface.currentColor = c }
+        }
+        // Toggle picker: next click on canvas samples from bg pixel under cursor
+        root._pickerArmed = true
+        root.toastVisible = true; toastText.text = "click to pick color"; toastTimer.interval = 1200; toastTimer.restart()
+        // Keep toast without auto-close of overlay
+        toastTimer.onTriggered.connect(function oneOff(){ toastVisible=false; toastText.text="Copied"; toastTimer.interval=400; try{toastTimer.onTriggered.disconnect(oneOff)}catch(e){} })
+    }
+    property bool _pickerArmed: false
+
     function updateWidth() {
         root.strokeWidth = widths[widthIndex]
         if (canvasSurface) canvasSurface.strokeWidth = root.strokeWidth
@@ -238,10 +254,20 @@ Item {
             CanvasSurface {
                 id: canvasSurface
                 anchors.fill: parent
+                _pickerArmed: root._pickerArmed
                 tool: root.tool
                 currentColor: root.currentColor
                 strokeWidth: root.strokeWidth
                 bgImage: bgImage
+                onPickerRequested: function(pos) {
+                    // _pickerArmed click: sample bg at pos
+                    if (canvasSurface && canvasSurface.sampleColorAt) {
+                        var c2 = canvasSurface.sampleColorAt(pos.x, pos.y)
+                        if (c2) { root.currentColor = c2; canvasSurface.currentColor = c2; canvasSurface.requestRepaint() }
+                    }
+                    root._pickerArmed = false
+                    root.toastVisible = false
+                }
                 onTextRequested: function(pos) {
                     root.textPos = pos
                     root.textEditing = true
@@ -279,7 +305,13 @@ Item {
                 anchors.centerIn: parent
                 spacing: Style.space(10)
                 Text { text: root.tool; color: Color.menu.text; font.family: Style.font.family; font.pixelSize: Style.font.title }
-                Rectangle { width: Style.space(14); height: Style.space(14); radius: 3; color: root.currentColor; border.color: Color.menu.border; border.width: 1; anchors.verticalCenter: parent.verticalCenter }
+                // color picker: click opens eyedropper (samples pixel under cursor via hyprpicker on next click)
+                MouseArea {
+                    width: Style.space(14); height: Style.space(14)
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: root.pickColorFromScreen()
+                    Rectangle { anchors.fill: parent; radius: 3; color: root.currentColor; border.color: Color.menu.border; border.width: 1 }
+                }
                 Text { text: root.strokeWidth + "px"; color: Color.menu.text; font.family: Style.font.family; font.pixelSize: Style.font.caption }
                 Text { visible: root.discardArmed; text: "press Esc again to discard"; color: Color.urgent; font.family: Style.font.family; font.pixelSize: Style.font.caption }
             }
