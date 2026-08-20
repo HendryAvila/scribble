@@ -388,6 +388,12 @@ Item {
                     event.accepted = true
                     return
                 }
+                if (event.key >= Qt.Key_1 && event.key <= Qt.Key_7) {
+                    root.colorIndex = event.key - Qt.Key_1
+                    root.updateColor()
+                    event.accepted = true
+                    return
+                }
                 if (txt >= "1" && txt <= "7") {
                     root.colorIndex = Number(txt) - 1
                     root.updateColor()
