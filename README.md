@@ -11,13 +11,13 @@ omarchy plugin --help
 # Plugin commands — Omarchy shell plugin and bar widget management:
 #   omarchy plugin add [git-url] [--enable] [--yes]  Add a shell plugin from git
 
-omarchy plugin add https://github.com/hendry/scribble --enable
+omarchy plugin add https://github.com/HendryAvila/scribble --enable
 ```
 
 Fallback (no helper or offline):
 
 ```sh
-git clone https://github.com/hendry/scribble ~/.config/omarchy/plugins/hendry.scribble
+git clone https://github.com/HendryAvila/scribble ~/.config/omarchy/plugins/hendry.scribble
 ```
 
 Then enable it from the bar settings or `omarchy plugin enable hendry.scribble`.
